@@ -8,10 +8,10 @@ export const SITE_TITLE = 'Fariski — Web Developer';
 export const SITE_LOCALE = 'en_US';
 export const SITE_LANGUAGE = 'en';
 
-/** A real file in `public/` used as the default social preview image. */
-export const DEFAULT_OG_IMAGE = '/assets/projects/ngolabor/cover.webp';
+/** A real file in `public/` used as the default social preview image (1200×630). */
+export const DEFAULT_OG_IMAGE = '/og-image.webp';
 export const DEFAULT_OG_IMAGE_ALT =
-  'Ngolabor, a Central Java community-organization information system built by Fariski, shown on its executive dashboard';
+  'Fariski — Web Developer: a spatial index of selected PHP and Laravel web applications and digital systems.';
 
 export const PERSON = {
   name: 'Fariski Nurrohman',

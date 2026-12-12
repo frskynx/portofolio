@@ -4,3 +4,4 @@ dist
 *.local
 
 /brief/
+AGENTS.md
