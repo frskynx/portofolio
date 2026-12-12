@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Assets that render the pages are intentionally left crawlable.
+Sitemap: https://thanosproject.web.id/sitemap.xml

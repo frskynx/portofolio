@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { PageMeta } from '../components/PageMeta';
+import { destinationDomain, trackEvent } from '../lib/analytics';
 
 const skills = ['PHP', 'Laravel', 'CodeIgniter', 'MySQL / MariaDB', 'Blade', 'Livewire', 'Alpine.js', 'Tailwind CSS', 'Leaflet', 'Chart.js', 'Docker', 'Git', 'Pest / PHPUnit'];
 
@@ -57,10 +58,16 @@ export function AboutPage() {
       <section className="contact-section" aria-labelledby="contact-heading">
         <p className="eyebrow">Open to roles focused on logic, data, and problem solving</p>
         <h2 id="contact-heading">Discuss a role.</h2>
-        <a className="contact-email" href="mailto:fariski.nurrohman@hotmail.com">fariski.nurrohman@hotmail.com <span aria-hidden="true">↗</span></a>
+        <a
+          className="contact-email"
+          href="mailto:fariski.nurrohman@hotmail.com"
+          onClick={() => trackEvent('external_link_clicked', { link_type: 'contact', destination_domain: destinationDomain('mailto:fariski.nurrohman@hotmail.com') })}
+        >
+          fariski.nurrohman@hotmail.com <span aria-hidden="true">↗</span>
+        </a>
         <div className="social-links">
-          <a href="https://github.com/frskynx" target="_blank" rel="noreferrer">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/fariski-nurrohman" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+          <a href="https://github.com/frskynx" target="_blank" rel="noreferrer" onClick={() => trackEvent('external_link_clicked', { link_type: 'social', destination_domain: destinationDomain('https://github.com/frskynx') })}>GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/fariski-nurrohman" target="_blank" rel="noreferrer" onClick={() => trackEvent('external_link_clicked', { link_type: 'social', destination_domain: destinationDomain('https://www.linkedin.com/in/fariski-nurrohman') })}>LinkedIn ↗</a>
         </div>
       </section>
       <footer className="detail-footer"><Link to="/">← Project index</Link><span>Fariski · 2026</span></footer>

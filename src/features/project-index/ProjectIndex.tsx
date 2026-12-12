@@ -1,7 +1,9 @@
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { ImageSlot } from '../../components/ImageSlot';
 import { projects } from '../../data/projects';
+import { destinationDomain, trackEvent } from '../../lib/analytics';
 import { relativePosition } from './navigation';
 import { useProjectIndex } from './useProjectIndex';
 
@@ -81,6 +83,14 @@ export function ProjectIndex() {
   const activeProject = projects[activeIndex];
   const reducedMotion = useReducedMotion();
 
+  // Selecting a project in the index is this site's category/filter interaction.
+  const trackedIndex = useRef(activeIndex);
+  useEffect(() => {
+    if (trackedIndex.current === activeIndex) return;
+    trackedIndex.current = activeIndex;
+    trackEvent('project_filter_selected', { filter_type: 'project_index', filter_value: projects[activeIndex].slug });
+  }, [activeIndex]);
+
   return (
     <section
       className={`home-page${isInteracting ? ' is-moving' : ''}${isBraking ? ' is-braking' : ''}${isDragging ? ' is-dragging' : ''}`}
@@ -110,7 +120,7 @@ export function ProjectIndex() {
             <h1>{activeProject.title}</h1>
             <div className="project-info-meta">
               {activeProject.status === 'Online' && activeProject.url && (
-                <a href={activeProject.url} target="_blank" rel="noreferrer">{activeProject.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} <span aria-hidden="true">↗</span></a>
+                <a href={activeProject.url} target="_blank" rel="noreferrer" onClick={() => trackEvent('external_link_clicked', { link_type: 'live_site', destination_domain: destinationDomain(activeProject.url), project_slug: activeProject.slug })}>{activeProject.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} <span aria-hidden="true">↗</span></a>
               )}
               <span className={`status-mark status-${activeProject.status.toLowerCase().replaceAll(' ', '-')}`}>
                 <i aria-hidden="true" />{activeProject.status}

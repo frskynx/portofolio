@@ -1,10 +1,12 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ImageSlot } from '../components/ImageSlot';
 import { PageMeta } from '../components/PageMeta';
 import { findProject, projects } from '../data/projects';
 import { ImageViewer } from '../features/gallery/ImageViewer';
+import { destinationDomain, trackEvent } from '../lib/analytics';
+import { absoluteUrl, DEFAULT_OG_IMAGE, PERSON } from '../lib/site';
 import { NotFoundPage } from './NotFoundPage';
 
 export function ProjectPage() {
@@ -15,14 +17,45 @@ export function ProjectPage() {
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotion();
 
+  useEffect(() => {
+    if (!project) return;
+    trackEvent('project_viewed', {
+      project_slug: project.slug,
+      project_title: project.title,
+      category: project.status,
+    });
+  }, [project]);
+
   if (!project) return <NotFoundPage />;
 
   const otherProjects = projects.filter((item) => item.slug !== project.slug);
   const activeImage = project.gallery[activeGalleryIndex];
+  const projectJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: project.title,
+      description: project.description,
+      url: absoluteUrl(`/projects/${project.slug}`),
+      image: absoluteUrl(project.cover ?? DEFAULT_OG_IMAGE),
+      inLanguage: 'en',
+      keywords: project.technologies.join(', '),
+      author: { '@type': 'Person', name: PERSON.name, url: absoluteUrl('/') },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+        { '@type': 'ListItem', position: 2, name: project.title, item: absoluteUrl(`/projects/${project.slug}`) },
+      ],
+    },
+  ];
   const openImage = useCallback((index: number, element: HTMLElement) => {
     returnFocusRef.current = element;
     setSelectedImage(index);
-  }, []);
+    trackEvent('gallery_image_opened', { project_slug: project.slug, image_index: index });
+  }, [project.slug]);
   const closeViewer = useCallback(() => {
     setSelectedImage(null);
     window.requestAnimationFrame(() => returnFocusRef.current?.focus());
@@ -41,6 +74,10 @@ export function ProjectPage() {
         title={`${project.title} — Fariski`}
         description={project.description}
         path={`/projects/${project.slug}`}
+        image={project.cover}
+        imageAlt={`${project.title} project preview`}
+        type="article"
+        jsonLd={projectJsonLd}
       />
 
       <div className="detail-topline">
@@ -55,7 +92,7 @@ export function ProjectPage() {
           <p className="detail-lede">{project.description}</p>
           <div className="detail-outbound">
             {project.status === 'Online' && project.url ? (
-              <a className="text-link" href={project.url} target="_blank" rel="noreferrer">Open live site <span aria-hidden="true">↗</span></a>
+              <a className="text-link" href={project.url} target="_blank" rel="noreferrer" onClick={() => trackEvent('external_link_clicked', { link_type: 'live_site', destination_domain: destinationDomain(project.url), project_slug: project.slug })}>Open live site <span aria-hidden="true">↗</span></a>
             ) : (
               <a className="text-link" href="#gallery">Read project notes <span aria-hidden="true">↓</span></a>
             )}
@@ -123,7 +160,7 @@ export function ProjectPage() {
             {project.period && <div><dt>Period</dt><dd>{project.period}</dd></div>}
             {project.client && <div><dt>Client</dt><dd>{project.client}</dd></div>}
             <div><dt>Status</dt><dd><span className={`status-mark status-${project.status.toLowerCase()}`}><i aria-hidden="true" />{project.status}</span></dd></div>
-            {project.status === 'Online' && project.url && <div><dt>Live site</dt><dd><a href={project.url} target="_blank" rel="noreferrer">{project.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗</a></dd></div>}
+            {project.status === 'Online' && project.url && <div><dt>Live site</dt><dd><a href={project.url} target="_blank" rel="noreferrer" onClick={() => trackEvent('external_link_clicked', { link_type: 'live_site', destination_domain: destinationDomain(project.url), project_slug: project.slug })}>{project.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗</a></dd></div>}
           </dl>
         </div>
       </section>
