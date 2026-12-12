@@ -90,7 +90,7 @@ export const projects: Project[] = [
     client: 'Azmov',
     url: 'https://azmov.id',
     period: 'Oct 2025',
-    status: 'Online',
+    status: 'Offline',
     cover: '/assets/projects/azmov/cover.webp',
     role: 'Full-stack developer on a two-person team.',
     description:
